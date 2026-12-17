@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر RAG والبحث الاسترجاعي | RAG Retrieval Lab — المبرمج مرتضى</title>
+<meta name="description" content="مختبر RAG حقيقي بالمتصفح: تقطيع مستندات، BM25 وTF-IDF وHybrid RRF، تقييم Recall/MRR/nDCG. Real in-browser RAG retrieval lab by Programmer Mortada.">
+<style>
+:root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#9fb0d8;--acc:#6ee7ff;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(167,139,250,.35),transparent 60%),radial-gradient(800px 500px at 5% 0%,rgba(110,231,255,.28),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,rgba(110,231,255,.25),rgba(167,139,250,.3));border:1px solid var(--line);display:grid;place-items:center;backdrop-filter:blur(8px)}
+.logo svg{width:40px;height:40px}
+h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:4px;font-size:14px}
+.credit{font-weight:700;color:#fff}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:9px 16px;border-radius:999px;cursor:pointer;font-size:14px;transition:transform .18s,background .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:none;font-weight:700}
+.btn.small{padding:6px 12px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.35);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dash{margin-top:14px;border:1px solid rgba(110,231,255,.35)}
+.dash h2,.card h2{margin:0 0 6px;font-size:19px;display:flex;gap:9px;align-items:center}
+.hint{color:var(--mut);font-size:13px;margin:0 0 12px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:11px}
+.kpi{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px) scale(1.02)}
+.kpi .v{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.5}
+.kpi .ic{font-size:19px;display:block;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit}
+textarea{min-height:110px;resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:120px}
+.row .btn{flex:0 0 auto}
+.chk{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:12px 0 0;cursor:pointer}
+.chk input{width:auto;accent-color:#7c3aed;transform:scale(1.25)}
+input[type=range]{accent-color:#22d3ee;padding:0}
+.docitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-top:9px;animation:rise .4s ease both}
+.docitem b{font-size:14px}.docitem span{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+.result{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:11px;animation:rise .45s ease both}
+.result .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.result .score{font-weight:800;color:var(--acc3);font-size:15px}
+.result p{margin:9px 0 4px;line-height:1.85;font-size:14px;white-space:pre-wrap;word-break:break-word}
+mark{background:rgba(251,191,36,.55);color:#111;border-radius:4px;padding:0 2px}
+.bar{height:9px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3));transition:width .7s cubic-bezier(.2,.9,.3,1)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:center;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:600}
+.best{color:var(--acc3);font-weight:800}
+canvas{width:100%;height:170px;display:block}
+.log{max-height:170px;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.9;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);line-height:1.8}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 17px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .2s}
+.tab.on{background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff;font-weight:700;border-color:transparent}
+.pane{display:none}.pane.on{display:block;animation:rise .45s ease both}
+footer{color:var(--mut);text-align:center;font-size:13px;margin-top:26px;line-height:1.9}
+.pill{display:inline-block;background:rgba(52,211,153,.15);color:var(--acc3);border:1px solid rgba(52,211,153,.4);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700}
+.pill.warn{background:rgba(251,191,36,.13);color:var(--warn);border-color:rgba(251,191,36,.4)}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#b91c1c);box-shadow:0 12px 32px rgba(239,68,68,.5);z-index:60;transition:transform .2s;animation:bob 3.2s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.09)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:14px}.eye.r{inset-inline-end:14px}
+.pupil{position:absolute;width:8px;height:8px;background:#111;border-radius:50%;top:5px;left:3.5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));display:none;flex-direction:column;background:rgba(13,18,40,.96);border:1px solid rgba(239,68,68,.45);border-radius:20px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(14px);overflow:hidden}
+#sabPanel.open{display:flex;animation:pop .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+#sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(124,58,237,.3));display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:180px}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:rise .35s ease both}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#0891b2,#7c3aed);border-end-end-radius:4px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--line);border-end-start-radius:4px}
+#sabQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+#sabQuick button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer}
+#sabQuick button:hover{background:rgba(239,68,68,.3)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.icon{width:24px;height:24px;flex:0 0 auto}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.75}}
+.spinSlow{animation:sp 9s linear infinite;transform-origin:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.docitem>div{min-width:0}.docitem b{word-break:break-word}
+.kpi .ic{display:block;animation:floaty 3s ease-in-out infinite}
+.kpi:hover .ic{animation:bounce .55s ease}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.tab:hover{transform:translateY(-2px)}
+@media(max-width:640px){input,select,textarea{font-size:16px}.btn,.tab{min-height:44px}.btn.small{min-height:38px}#sabQuick button{min-height:38px;padding:8px 13px}.card{padding:14px}}
+#sabPanel{max-height:min(560px,calc(100dvh - 130px))}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle class="pulse" cx="20" cy="20" r="11" stroke="#6ee7ff" stroke-width="3.5"/><line x1="28.5" y1="28.5" x2="41" y2="41" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="20" r="3.5" fill="#34d399"/></svg></div>
+    <div>
+      <h1 data-i="title"></h1>
+      <div class="sub"><span data-i="subtitle"></span> · <span class="credit" data-i="credit"></span></div>
+    </div>
+  </div>
+  <button class="btn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card dash" aria-label="dashboard">
+  <h2><svg class="icon spinSlow" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#6ee7ff" stroke-width="2" stroke-dasharray="5 4"/><circle cx="12" cy="12" r="3" fill="#34d399"/></svg><span data-i="dash"></span></h2>
+  <p class="hint" data-i="dashHint"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" style="margin-top:14px">
+    <div><label data-i="histLabel"></label><canvas id="hist" width="520" height="170" role="img" aria-label="Chunk size histogram"></canvas></div>
+    <div><label data-i="evalChartLabel"></label><canvas id="evalChart" width="520" height="170" role="img" aria-label="Recall and MRR comparison chart"></canvas></div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button class="tab on" data-pane="pDocs" role="tab" aria-controls="pDocs" aria-selected="true" type="button" data-i="tabDocs"></button>
+  <button class="tab" data-pane="pSearch" role="tab" aria-controls="pSearch" aria-selected="false" type="button" data-i="tabSearch"></button>
+  <button class="tab" data-pane="pEval" role="tab" aria-controls="pEval" aria-selected="false" type="button" data-i="tabEval"></button>
+  <button class="tab" data-pane="pHow" role="tab" aria-controls="pHow" aria-selected="false" type="button" data-i="tabHow"></button>
+</nav>
+
+<section class="pane on" id="pDocs">
+<div class="grid">
+  <div class="card">
+    <h2>📄 <span data-i="addDoc"></span></h2>
+    <p class="hint" data-i="addDocHint"></p>
+    <label for="docTitle" data-i="docTitle"></label><input id="docTitle" type="text">
+    <label for="docText" data-i="docText"></label><textarea id="docText"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="addDocBtn" type="button" data-i="addBtn"></button>
+      <button class="btn" id="sampleBtn" type="button" data-i="sampleBtn"></button>
+      <label class="btn" style="flex:0 0 auto;text-align:center"><span data-i="uploadBtn"></span><input id="fileIn" class="sr-only" type="file" accept=".txt,.md,.csv,.json" multiple></label>
+    </div>
+    <div id="docList"></div>
+  </div>
+  <div class="card">
+    <h2>✂️ <span data-i="chunkCfg"></span></h2>
+    <p class="hint" data-i="chunkHint"></p>
+    <label for="strategy" data-i="strategy"></label>
+    <select id="strategy">
+      <option value="words" data-i="stWords"></option>
+      <option value="chars" data-i="stChars"></option>
+      <option value="sentences" data-i="stSent"></option>
+      <option value="paragraphs" data-i="stPara"></option>
+    </select>
+    <label for="chunkSize"><span data-i="chunkSize"></span>: <b id="sizeVal">120</b></label>
+    <input id="chunkSize" type="range" min="20" max="600" step="10" value="120">
+    <label for="overlap"><span data-i="overlap"></span>: <b id="ovVal">20</b></label>
+    <input id="overlap" type="range" min="0" max="200" step="5" value="20">
+    <label class="chk"><input type="checkbox" id="normAr" checked><span data-i="normAr"></span></label>
+    <label class="chk"><input type="checkbox" id="stopW" checked><span data-i="stopW"></span></label>
+    <div class="row" style="margin-top:16px">
+      <button class="btn primary" id="buildBtn" type="button" data-i="buildBtn"></button>
+      <button class="btn" id="expChunks" type="button" data-i="expChunks"></button>
+      <button class="btn" id="expCfg" type="button" data-i="expCfg"></button>
+    </div>
+    <p class="hint" id="indexInfo" style="margin-top:12px"></p>
+  </div>
+</div>
+</section>
+
+<section class="pane" id="pSearch">
+<div class="card" style="margin-top:16px">
+  <h2>🔍 <span data-i="searchT"></span></h2>
+  <p class="hint" data-i="searchHint"></p>
+  <div class="row">
+    <div style="flex:3"><label for="query" data-i="query"></label><input id="query" type="text"></div>
+    <div><label for="method" data-i="method"></label>
+      <select id="method"><option value="bm25">BM25</option><option value="tfidf">TF-IDF Cosine</option><option value="hybrid">Hybrid (RRF)</option></select></div>
+    <div><label for="topk">Top-K</label><select id="topk"><option>3</option><option selected>5</option><option>10</option></select></div>
+    <button class="btn primary" id="searchBtn" type="button" data-i="searchBtn"></button>
+  </div>
+  <p class="hint" id="searchInfo" style="margin-top:10px"></p>
+  <div id="results" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="pane" id="pEval">
+<div class="card" style="margin-top:16px">
+  <h2>🎯 <span data-i="evalT"></span></h2>
+  <p class="hint" data-i="evalHint"></p>
+  <label for="evalIn" data-i="evalLabel"></label>
+  <textarea id="evalIn" style="min-height:130px"></textarea>
+  <div class="row" style="margin-top:12px">
+    <div><label for="evalK">K</label><select id="evalK"><option>3</option><option selected>5</option><option>10</option></select></div>
+    <button class="btn primary" id="evalBtn" type="button" data-i="evalBtn"></button>
+    <button class="btn" id="evalSample" type="button" data-i="evalSample"></button>
+    <button class="btn" id="expEval" type="button" data-i="expEval"></button>
+  </div>
+  <div id="evalOut" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="pane" id="pHow">
+<div class="card" style="margin-top:16px">
+  <h2>🧭 <span data-i="howT"></span></h2>
+  <div id="howBody" style="line-height:2;font-size:14.5px"></div>
+  <h2 style="margin-top:18px">🧾 <span data-i="logT"></span></h2>
+  <div class="log" id="log"></div>
+</div>
+</section>
+
+<footer><span data-i="foot"></span><br><span class="credit">المبرمج مرتضى · Programmer Mortada</span></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><b>🔴 <span data-i="sabName"></span></b><button class="btn small" id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabIn" aria-label="Sabouna AI" type="text" autocomplete="off"><button class="btn primary" type="submit" data-i="send"></button></form>
+</div>
+<script>
+/*CORE_START*/
+"use strict";
+const STOP_AR=new Set("ان الي علي حتي لدي اي ايضا او اذا امام هل كيف ماذا اين متى متي لماذا هنا هناك الان ليس سوف في من إلى على عن أن إن ما لا لم لن هو هي كان كانت يكون تكون هذا هذه ذلك تلك الذي التي مع عند بعد قبل بين غير كل أي أيضا أو ثم بل لكن حتى إذا لو كما قد لقد يتم تم ذات نفس لدى نحو دون خلل عبر ضد حول ضمن خلال أمام وراء فوق تحت يمين شمال".split(" "));
+const STOP_EN=new Set("how what why when where which who whom whose the a an and or of to in is are was were be been being for on with as by at from this that these those it its into over under between about after before during each other more most such no not only own same so than too very can will just should now i you he she we they".split(" "));
+function normalizeArabic(s){return s.replace(/[\u064B-\u0655\u0670]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\u0640/g,"").replace(/ی/g,"ي").replace(/ک/g,"ك").replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x6F0));}
+function tokenize(text,opts){
+  opts=opts||{};let s=String(text||"").normalize("NFC").toLowerCase();
+  if(opts.normAr!==false)s=normalizeArabic(s);
+  const toks=s.match(/[\p{L}\p{N}]+/gu)||[];
+  return toks.filter(t=>(t.length>1||/^\d$/.test(t))&&!(opts.stopW!==false&&(STOP_AR.has(t)||STOP_EN.has(t))));
+}
+function splitSentences(text){const guarded=String(text).replace(/(\d)\.(\d)/g,"$1\u0001$2");return (guarded.replace(/\s+/g," ").match(/[^.!?؟۔]+[.!?؟۔]?/g)||[]).map(x=>x.replace(/\u0001/g,".").trim()).filter(x=>/[\p{L}\p{N}]/u.test(x));}
+function chunkDocument(doc,cfg){
+  const text=String(doc.text||"").trim();if(!text)return[];
+  const size=Math.max(1,cfg.size|0),ov=Math.min(Math.max(0,cfg.overlap|0),size-1);
+  const units = cfg.strategy==="paragraphs" ? text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)
+    : cfg.strategy==="sentences" ? splitSentences(text)
+    : cfg.strategy==="chars" ? [text]
+    : text.split(/\s+/).filter(Boolean);
+  const chunks=[];const joiner=cfg.strategy==="paragraphs"?"\n\n":" ";
+  if(cfg.strategy==="chars"){
+    const cps=[...text];const step=Math.max(1,size-ov);
+    for(let i=0;i<cps.length;i+=step){const piece=cps.slice(i,i+size).join("").trim();if(piece)chunks.push(piece);if(i+size>=cps.length)break;}
+  }else{
+    const step=Math.max(1,size-ov);
+    if(units.length<=size){chunks.push(units.join(joiner));}
+    else for(let i=0;i<units.length;i+=step){const piece=units.slice(i,i+size).join(joiner).trim();if(piece)chunks.push(piece);if(i+size>=units.length)break;}
+  }
+  return chunks.filter(t=>/[\p{L}\p{N}]/u.test(t)).map((t,i)=>({id:doc.id+"#"+(i+1),docId:doc.id,docTitle:doc.title,index:i+1,text:t,chars:t.length,words:t.split(/\s+/).filter(Boolean).length}));
+}
+function buildIndex(docs,cfg){
+  const t0=(typeof performance!=="undefined"?performance.now():Date.now());
+  let chunks=[];docs.forEach(d=>{chunks=chunks.concat(chunkDocument(d,cfg));});
+  const df=new Map();let totalTok=0;
+  chunks.forEach(c=>{c.tokens=tokenize(c.text,cfg);c.tf=new Map();c.tokens.forEach(t=>c.tf.set(t,(c.tf.get(t)||0)+1));totalTok+=c.tokens.length;[...c.tf.keys()].forEach(t=>df.set(t,(df.get(t)||0)+1));});
+  const N=chunks.length,avgdl=N?totalTok/N:0;
+  chunks.forEach(c=>{let norm=0;c.vec=new Map();c.tf.forEach((f,t)=>{const idf=Math.log((N+1)/((df.get(t)||0)+1))+1;const w=(1+Math.log(f))*idf;c.vec.set(t,w);norm+=w*w;});c.norm=Math.sqrt(norm)||1;});
+  const ms=(typeof performance!=="undefined"?performance.now():Date.now())-t0;
+  return{chunks,df,N,avgdl,vocab:df.size,totalTok,buildMs:ms,cfg};
+}
+function searchBM25(index,query,cfg){
+  const q=[...new Set(tokenize(query,cfg))];if(!q.length||!index.N)return[];
+  const k1=1.5,b=0.75,out=[];
+  index.chunks.forEach(c=>{let score=0;const hits=[];
+    q.forEach(t=>{const f=c.tf.get(t)||0;if(!f)return;hits.push(t);const n=index.df.get(t)||0;const idf=Math.log(1+(index.N-n+0.5)/(n+0.5));score+=idf*(f*(k1+1))/(f+k1*(1-b+b*(index.avgdl?c.tokens.length/index.avgdl:1)));});
+    if(score>0)out.push({chunk:c,score,hits});});
+  return out.sort((a,b2)=>b2.score-a.score);
+}
+function searchTFIDF(index,query,cfg){
+  const qt=tokenize(query,cfg);if(!qt.length||!index.N)return[];
+  const qtf=new Map();qt.forEach(t=>qtf.set(t,(qtf.get(t)||0)+1));
+  const qvec=new Map();let qnorm=0;
+  qtf.forEach((f,t)=>{const idf=Math.log((index.N+1)/((index.df.get(t)||0)+1))+1;const w=(1+Math.log(f))*idf;qvec.set(t,w);qnorm+=w*w;});
+  qnorm=Math.sqrt(qnorm)||1;const out=[];
+  index.chunks.forEach(c=>{let dot=0;const hits=[];qvec.forEach((w,t)=>{const cw=c.vec.get(t);if(cw){dot+=w*cw;hits.push(t);}});const score=dot/(qnorm*c.norm);if(score>0)out.push({chunk:c,score,hits});});
+  return out.sort((a,b)=>b.score-a.score);
+}
+function searchHybrid(index,query,cfg){
+  const lists=[searchBM25(index,query,cfg),searchTFIDF(index,query,cfg)];const fused=new Map();
+  lists.forEach(list=>list.forEach((r,i)=>{const cur=fused.get(r.chunk.id)||{chunk:r.chunk,score:0,hits:new Set()};cur.score+=1/(60+i+1);r.hits.forEach(h=>cur.hits.add(h));fused.set(r.chunk.id,cur);}));
+  return[...fused.values()].map(r=>({chunk:r.chunk,score:r.score,hits:[...r.hits]})).sort((a,b)=>b.score-a.score);
+}
+function search(index,query,method,cfg,k){
+  const fn=method==="tfidf"?searchTFIDF:method==="hybrid"?searchHybrid:searchBM25;
+  return fn(index,query,cfg).slice(0,k||5);
+}
+function parseEval(text){
+  const out=[];let ignored=0;
+  String(text||"").split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const m=l.match(/=>/)||l.match(/->/)||l.match(/\|/);if(!m){ignored++;return;}
+    const query=l.slice(0,m.index).trim(),relevant=l.slice(m.index+m[0].length).trim().replace(/\s+/g," ");
+    if(!query||!relevant){ignored++;return;}
+    out.push({query,relevant});
+  });
+  out.ignored=ignored;return out;
+}
+function isRelevant(chunk,needle,cfg){
+  const hay=cfg&&cfg.normAr!==false?normalizeArabic(chunk.text.toLowerCase()):chunk.text.toLowerCase();
+  const ndl=cfg&&cfg.normAr!==false?normalizeArabic(needle.toLowerCase()):needle.toLowerCase();
+  const title=cfg&&cfg.normAr!==false?normalizeArabic(chunk.docTitle.toLowerCase()):chunk.docTitle.toLowerCase();
+  return hay.includes(ndl)||title.includes(ndl);
+}
+function evaluate(index,cases,method,cfg,k){
+  k=k||5;let used=0,skipped=0,sumR=0,sumP=0,sumMRR=0,sumNDCG=0;const rows=[];
+  cases.forEach(cs=>{
+    const relChunks=index.chunks.filter(c=>isRelevant(c,cs.relevant,cfg));
+    if(!relChunks.length){skipped++;rows.push({query:cs.query,relevant:cs.relevant,skipped:true});return;}
+    const res=search(index,cs.query,method,cfg,k);
+    const relFlags=res.map(r=>isRelevant(r.chunk,cs.relevant,cfg)?1:0);
+    const hits=relFlags.reduce((a,b)=>a+b,0);
+    const recall=hits/relChunks.length,precision=hits/k;
+    const firstIdx=relFlags.indexOf(1);const rr=firstIdx>=0?1/(firstIdx+1):0;
+    let dcg=0;relFlags.forEach((f,i)=>{if(f)dcg+=1/Math.log2(i+2);});
+    let idcg=0;for(let i=0;i<Math.min(k,relChunks.length);i++)idcg+=1/Math.log2(i+2);
+    const ndcg=idcg?dcg/idcg:0;
+    used++;sumR+=recall;sumP+=precision;sumMRR+=rr;sumNDCG+=ndcg;
+    rows.push({query:cs.query,relevant:cs.relevant,relTotal:relChunks.length,hits,recall,precision,rr,ndcg,top:res[0]?res[0].chunk.id:null});
+  });
+  const avg=x=>used?x/used:0;
+  return{method,k,used,skipped,recall:avg(sumR),precision:avg(sumP),mrr:avg(sumMRR),ndcg:avg(sumNDCG),rows};
+}
+if(typeof window!=="undefined")window.__rag={tokenize,chunkDocument,buildIndex,search,searchBM25,searchTFIDF,searchHybrid,parseEval,evaluate,normalizeArabic};
+/*CORE_END*/
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const I={
+ar:{title:"مختبر RAG والبحث الاسترجاعي",subtitle:"هندسة ذكاء اصطناعي · تقطيع + BM25/TF-IDF/Hybrid + تقييم حقيقي",credit:"المبرمج مرتضى",dash:"لوحة التحكم الحية",dashHint:"كل رقم هنا محسوب فعلياً من مستنداتك وفهرسك الحالي داخل متصفحك — لا أرقام زينة ولا بيانات وهمية. غيّر إعدادات التقطيع وستتحدث اللوحة فوراً.",
+histLabel:"توزيع أحجام المقاطع (كلمات)",evalChartLabel:"مقارنة الطرق: Recall وMRR (بعد التقييم)",
+tabDocs:"📚 المستندات والتقطيع",tabSearch:"🔍 البحث",tabEval:"🎯 التقييم",tabHow:"🧭 الطريقة والسجل",
+addDoc:"إضافة مستند",addDocHint:"الصق نصاً حقيقياً أو ارفع ملفات ‎.txt/.md/.csv/.json‎ (حتى 5MB للملف). كل شيء يبقى على جهازك ولا يُرفع لأي خادم.",docTitle:"عنوان المستند",docText:"نص المستند",addBtn:"➕ إضافة",sampleBtn:"نص بداية تجريبي",uploadBtn:"📁 رفع ملفات",
+chunkCfg:"إعدادات التقطيع والفهرسة",chunkHint:"التقطيع (Chunking) هو قلب RAG: مقاطع صغيرة = دقة أعلى وسياق أقل، كبيرة = العكس. جرّب وقارن بالتقييم بدل التخمين.",
+strategy:"استراتيجية التقطيع",stWords:"نافذة كلمات منزلقة",stChars:"أحرف ثابتة",stSent:"جُمل",stPara:"فقرات",
+chunkSize:"حجم المقطع",overlap:"التداخل (Overlap)",normAr:"تطبيع العربية (إ/أ→ا، ة→ه، حذف التشكيل)",stopW:"حذف كلمات الوقف عربي/إنجليزي",
+buildBtn:"⚙️ إعادة بناء الفهرس",expChunks:"⬇ المقاطع JSON",expCfg:"⬇ الإعدادات JSON",
+searchT:"بحث استرجاعي حقيقي",searchHint:"BM25 يزن تكرار المصطلح وطول المقطع، TF-IDF يقيس تشابه جيب التمام، وHybrid يدمج الترتيبين بـRRF. النتائج مظلَّلة بمصطلحات الاستعلام المطابقة فعلياً.",
+query:"الاستعلام",method:"الطريقة",searchBtn:"🔍 ابحث",
+evalT:"تقييم جودة الاسترجاع",evalHint:"اكتب كل سطر: الاستعلام => كلمة أو عبارة يجب أن تكون في المقطع الصحيح (أو عنوان مستنده). تُحسب Recall@K وPrecision@K وMRR وnDCG@K فعلياً للطرق الثلاث على نفس فهرسك.",
+evalLabel:"حالات التقييم (سطر لكل حالة)",evalBtn:"🎯 قيّم الطرق الثلاث",evalSample:"حالات بداية",expEval:"⬇ النتائج CSV",
+howT:"طريقة الاستخدام خطوة بخطوة",logT:"سجل الأحداث الحقيقي",foot:"بحث معجمي حقيقي (BM25/TF-IDF) يعمل بالكامل في متصفحك — ليس تضمينات عصبية (Embeddings) ولا يدّعي ذلك؛ هو خط الأساس الذي تُقاس عليه أنظمة RAG قبل إضافة التضمينات.",
+sabName:"صابونة AI",send:"إرسال",sabPh:"اسأل صابونة عن المشروع أو بياناتك…",
+kDocs:"مستند",chunkWord:"مقطع",matchedWord:"المطابق",notEval:"لم يُقيَّم بعد",tieMsg:"تعادل بين الطرق على بياناتك الحالية",noValid:"لا حالة تقييم صالحة: عبارات كل الحالات غير موجودة في الفهرس، فلا فائز.",ignoredLines:n=>`تُهملت ${n} أسطر بلا صيغة صحيحة.`,skippedList:"حالات متخطاة (عبارتها غير موجودة):",emptyDoc:"النص فارغ — اكتب أو الصق نصاً أولاً.",sampleDup:"نص البداية مضاف أصلاً، لم يُكرَّر.",fileBad:n=>`تُخطّي ملف فارغ أو غير مقروء: ${n}`,fileBig:n=>`تُخطّي ملف أكبر من 5MB: ${n}`,exportEmpty:"لا بيانات للتصدير بعد — أضف مستنداً أولاً.",evalCap:"قُيّمت أول 200 حالة فقط حفاظاً على الأداء.",kChunks:"مقطع مفهرس",kAvg:"متوسط كلمات المقطع",kVocab:"مفردة بالفهرس",kTok:"رمزاً مفهرساً",kBuild:"زمن بناء الفهرس",kRecall:"Recall@K (أفضل طريقة)",kMrr:"MRR (أفضل طريقة)",
+noDocs:"لا مستندات بعد. أضف نصاً حقيقياً أو اضغط «نص بداية تجريبي» لترى المختبر يعمل، ثم استبدله بمستنداتك.",
+words:"كلمة",chars:"حرف",del:"حذف",added:"أُضيف مستند",built:"بُني الفهرس",removed:"حُذف مستند",
+indexReady:(n,ms)=>`الفهرس جاهز: ${n} مقطعاً بُني في ${ms} مللي ثانية فعلياً على جهازك.`,
+needDoc:"أضف مستنداً واحداً على الأقل أولاً.",needQuery:"اكتب استعلاماً أولاً.",
+noResults:"لا مقاطع مطابقة لهذا الاستعلام في فهرسك الحالي. جرّب مصطلحات موجودة فعلاً في مستنداتك أو عطّل حذف كلمات الوقف.",
+searchDone:(n,ms,m)=>`${n} نتيجة بطريقة ${m} في ${ms} مللي ثانية (قياس حقيقي).`,
+needEval:"اكتب حالة تقييم واحدة على الأقل بصيغة: استعلام => عبارة ذات صلة",
+evalHead:["الطريقة","Recall@K","Precision@K","MRR","nDCG@K","حالات صالحة","متخطاة"],
+evalNote:(u,s)=>`حُسبت المقاييس على ${u} حالة وُجدت عبارتها فعلاً في الفهرس، وتُخطّيت ${s} حالة عبارتها غير موجودة أصلاً (لا تُحسب صفراً ظلماً).`,
+bestIs:m=>`الأفضل على بياناتك الحالية: ${m}`,
+how:`<ol>
+<li><b>أضف مستنداتك الحقيقية</b> (لصق أو رفع ‎.txt/.md‎) من تبويب المستندات.</li>
+<li><b>اختر استراتيجية التقطيع وحجمه والتداخل</b> — الفهرس يُعاد بناؤه فوراً ولوحة التحكم تتحدث بأرقام حقيقية.</li>
+<li><b>ابحث</b> من تبويب البحث وقارن BM25 وTF-IDF وHybrid على نفس الاستعلام.</li>
+<li><b>قيّم بلا تخمين:</b> اكتب استعلامات تعرف إجابتها الصحيحة في تبويب التقييم، وستحصل على Recall/MRR/nDCG لكل طريقة.</li>
+<li><b>غيّر حجم المقطع أو التداخل وأعد التقييم</b> — هكذا تُضبط أنظمة RAG الحقيقية في الشركات: قياس، لا انطباع.</li>
+<li><b>صدّر</b> المقاطع والإعدادات JSON ونتائج التقييم CSV لاستخدامها في خط أنابيبك.</li></ol>
+<p>ملاحظة صدق: هذا استرجاع معجمي حقيقي (BM25/TF-IDF/RRF) — خط الأساس القياسي قبل التضمينات العصبية. لا توجد هنا نماذج لغوية ولا تُرسل مستنداتك لأي خادم.</p>`,
+sampleDocs:[
+{t:"دليل صيانة المولدات",x:"صيانة المولد الكهربائي تبدأ بفحص مستوى زيت المحرك وسائل التبريد قبل كل تشغيل طويل. يجب تغيير فلتر الزيت كل مئتين وخمسين ساعة عمل، وفحص شمعات الاحتراق في مولدات البنزين. البطارية الضعيفة هي السبب الأكثر شيوعاً لفشل بدء التشغيل، لذا يُنصح بقياس جهدها أسبوعياً وشحنها عند الحاجة.\n\nعند انقطاع الكهرباء ليلاً، شغّل المولد في مكان مفتوح بعيداً عن النوافذ لأن غاز أول أكسيد الكربون قاتل ولا رائحة له. لا تتجاوز ثمانين بالمئة من الحمل المقنن حتى لا يسخن الملف. استهلاك الوقود يرتفع مع الحمل، فاحسب الكمية قبل الليل الطويل."},
+{t:"أساسيات شبكات الحاسوب",x:"تعمل شبكات الحاسوب بطبقات: الطبقة الفيزيائية تنقل البتات، وطبقة الربط تدير عناوين MAC، وطبقة الشبكة توجه الحزم بعناوين IP. بروتوكول TCP يضمن وصول البيانات مرتبة وكاملة عبر إعادة الإرسال، بينما UDP أسرع لكنه لا يضمن الوصول، لذلك يُستخدم في البث المباشر والألعاب.\n\nنظام DNS يترجم أسماء النطاقات إلى عناوين IP. عند بطء التصفح، قد تكون المشكلة في خادم DNS أو في ازدحام القناة اللاسلكية. قياس زمن الاستجابة بأداة ping يساعد على تحديد مكان الخلل بين جهازك والموجه والخادم البعيد."},
+{t:"زراعة الطماطم في العراق",x:"تُزرع الطماطم في العراق عادة في الربيع بعد زوال خطر الصقيع، وتحتاج تربة جيدة الصرف غنية بالمادة العضوية. الري بالتنقيط يوفر الماء ويقلل أمراض الأوراق مقارنة بالري بالغمر. درجات الحرارة فوق ثمانية وثلاثين درجة تضعف عقد الثمار، لذلك يستخدم المزارعون شباك التظليل في الصيف.\n\nالتسميد المتوازن بالنيتروجين والبوتاسيوم يرفع المحصول، لكن الإفراط في النيتروجين يعطي أوراقاً كثيفة وثماراً قليلة. الحصاد يكون عند بدء احمرار الثمرة لتتحمل النقل إلى الأسواق البعيدة."},
+{t:"Introduction to Databases",x:"A relational database stores data in tables with rows and columns, and SQL is the language used to query it. An index speeds up lookups by keeping a sorted structure, much like the index of a book, at the cost of slower writes and extra storage.\n\nNormalization reduces redundancy by splitting data into related tables joined by keys. Transactions guarantee atomicity: either every change succeeds or none is applied, which protects bank transfers and inventory updates from partial failures."}],
+sampleEval:"كيف أفحص بطارية المولد قبل التشغيل => البطارية الضعيفة\nما الفرق بين TCP وUDP => إعادة الإرسال\nكيف أوفر ماء ري الطماطم => الري بالتنقيط\nwhy use a database index => speeds up lookups\nخطر تشغيل المولد داخل البيت => أول أكسيد الكربون",
+quick:["ما هذا المشروع؟","اشرح BM25","كم مقطعاً عندي الآن؟","أي طريقة أفضل لبياناتي؟","كيف أضبط حجم المقطع؟"],
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك مختبر RAG وأجيب عن بياناتك الحالية هنا، وأسئلتك العامة أرسلها لخادم صابونة. جرّب الأسئلة السريعة تحت."},
+en:{title:"RAG Retrieval Lab",subtitle:"AI Engineering · Chunking + BM25/TF-IDF/Hybrid + real evaluation",credit:"Programmer Mortada",dash:"Live Dashboard",dashHint:"Every number here is computed for real from your documents and current index in your browser — no decorative figures, no fake data. Change chunking settings and the dashboard updates instantly.",
+histLabel:"Chunk size distribution (words)",evalChartLabel:"Method comparison: Recall & MRR (after evaluation)",
+tabDocs:"📚 Documents & Chunking",tabSearch:"🔍 Search",tabEval:"🎯 Evaluation",tabHow:"🧭 How-to & Log",
+addDoc:"Add a document",addDocHint:"Paste real text or upload .txt/.md/.csv/.json files (up to 5MB each). Everything stays on your device; nothing is uploaded.",docTitle:"Document title",docText:"Document text",addBtn:"➕ Add",sampleBtn:"Starter sample text",uploadBtn:"📁 Upload files",
+chunkCfg:"Chunking & indexing settings",chunkHint:"Chunking is the heart of RAG: small chunks = higher precision, less context; large = the opposite. Test and compare with evaluation instead of guessing.",
+strategy:"Chunking strategy",stWords:"Sliding word window",stChars:"Fixed characters",stSent:"Sentences",stPara:"Paragraphs",
+chunkSize:"Chunk size",overlap:"Overlap",normAr:"Normalize Arabic (إ/أ→ا, ة→ه, strip diacritics)",stopW:"Remove Arabic/English stopwords",
+buildBtn:"⚙️ Rebuild index",expChunks:"⬇ Chunks JSON",expCfg:"⬇ Config JSON",
+searchT:"Real retrieval search",searchHint:"BM25 weighs term frequency and chunk length, TF-IDF measures cosine similarity, Hybrid fuses both rankings with RRF. Results highlight the query terms that actually matched.",
+query:"Query",method:"Method",searchBtn:"🔍 Search",
+evalT:"Retrieval quality evaluation",evalHint:"One line each: query => a word or phrase that must be in the correct chunk (or its document title). Recall@K, Precision@K, MRR and nDCG@K are computed for real for all three methods on your index.",
+evalLabel:"Evaluation cases (one per line)",evalBtn:"🎯 Evaluate all 3 methods",evalSample:"Starter cases",expEval:"⬇ Results CSV",
+howT:"How to use, step by step",logT:"Real event log",foot:"Real lexical retrieval (BM25/TF-IDF) running fully in your browser — not neural embeddings, and it does not claim to be; this is the baseline RAG systems are measured against before embeddings.",
+sabName:"Sabouna AI",send:"Send",sabPh:"Ask Sabouna about the project or your data…",
+kDocs:"Documents",chunkWord:"chunks",matchedWord:"matched",notEval:"not evaluated yet",tieMsg:"Tie between methods on your current data",noValid:"No valid evaluation case: every phrase is absent from the index, so there is no winner.",ignoredLines:n=>`${n} malformed lines ignored.`,skippedList:"Skipped cases (phrase absent):",emptyDoc:"Text is empty — write or paste text first.",sampleDup:"Starter sample already added; not duplicated.",fileBad:n=>`Skipped empty/unreadable file: ${n}`,fileBig:n=>`Skipped file over 5MB: ${n}`,exportEmpty:"Nothing to export yet — add a document first.",evalCap:"Only the first 200 cases were evaluated to protect performance.",kChunks:"Indexed chunks",kAvg:"Avg words / chunk",kVocab:"Vocabulary terms",kTok:"Indexed tokens",kBuild:"Index build time",kRecall:"Recall@K (best method)",kMrr:"MRR (best method)",
+noDocs:"No documents yet. Add real text or press “Starter sample text” to see the lab work, then replace it with your own documents.",
+words:"words",chars:"chars",del:"Delete",added:"Document added",built:"Index built",removed:"Document removed",
+indexReady:(n,ms)=>`Index ready: ${n} chunks built in ${ms} ms, measured on your device.`,
+needDoc:"Add at least one document first.",needQuery:"Type a query first.",
+noResults:"No chunk matches this query in your current index. Try terms that actually appear in your documents, or turn stopword removal off.",
+searchDone:(n,ms,m)=>`${n} results via ${m} in ${ms} ms (real measurement).`,
+needEval:"Write at least one evaluation case as: query => relevant phrase",
+evalHead:["Method","Recall@K","Precision@K","MRR","nDCG@K","Valid cases","Skipped"],
+evalNote:(u,s)=>`Metrics computed on ${u} cases whose phrase really exists in the index; ${s} cases were skipped because their phrase is absent (not unfairly scored zero).`,
+bestIs:m=>`Best on your current data: ${m}`,
+how:`<ol>
+<li><b>Add your real documents</b> (paste or upload .txt/.md) in the Documents tab.</li>
+<li><b>Pick chunking strategy, size and overlap</b> — the index rebuilds instantly and the dashboard updates with real numbers.</li>
+<li><b>Search</b> in the Search tab and compare BM25, TF-IDF and Hybrid on the same query.</li>
+<li><b>Evaluate, don't guess:</b> write queries whose correct answer you know in the Evaluation tab and get Recall/MRR/nDCG per method.</li>
+<li><b>Change chunk size or overlap and re-evaluate</b> — that is how real RAG systems are tuned in production: measurement, not impression.</li>
+<li><b>Export</b> chunks and config as JSON and evaluation results as CSV for your pipeline.</li></ol>
+<p>Honesty note: this is real lexical retrieval (BM25/TF-IDF/RRF) — the standard baseline before neural embeddings. No language model runs here and your documents are never sent to a server.</p>`,
+sampleDocs:[
+{t:"Generator Maintenance Guide",x:"Generator maintenance starts with checking engine oil and coolant levels before any long run. Change the oil filter every two hundred fifty operating hours and inspect spark plugs on petrol generators. A weak battery is the most common cause of failed starts, so measure its voltage weekly and charge it when needed.\n\nDuring a night power cut, run the generator outdoors away from windows because carbon monoxide is deadly and odorless. Never exceed eighty percent of rated load or the windings will overheat. Fuel consumption rises with load, so calculate your fuel before a long night."},
+{t:"Computer Networks Basics",x:"Computer networks work in layers: the physical layer moves bits, the link layer manages MAC addresses, and the network layer routes packets by IP address. TCP guarantees ordered, complete delivery through retransmission, while UDP is faster but unreliable, which is why live streaming and games use it.\n\nDNS translates domain names into IP addresses. Slow browsing may come from a DNS server or a congested wireless channel. Measuring latency with ping helps locate the fault between your device, the router, and the remote server."},
+{t:"Tomato Farming in Iraq",x:"Tomatoes in Iraq are usually planted in spring after frost risk passes, in well-drained soil rich in organic matter. Drip irrigation saves water and reduces leaf disease compared with flood irrigation. Temperatures above thirty-eight degrees weaken fruit set, so farmers use shade nets in summer.\n\nBalanced nitrogen and potassium fertilization raises yield, but excess nitrogen gives dense leaves and few fruits. Harvest begins when the fruit starts turning red so it survives transport to distant markets."},
+{t:"مقدمة في قواعد البيانات",x:"قاعدة البيانات العلائقية تخزن البيانات في جداول من صفوف وأعمدة، ولغة SQL هي لغة الاستعلام عنها. الفهرس يسرّع البحث لأنه يحتفظ ببنية مرتبة مثل فهرس الكتاب، مقابل كتابة أبطأ ومساحة إضافية.\n\nالتطبيع يقلل التكرار بتقسيم البيانات إلى جداول مترابطة بالمفاتيح. المعاملات تضمن الذرية: إما تنجح كل التغييرات أو لا يُطبق أي منها، وهذا يحمي التحويلات البنكية وتحديثات المخزون من الفشل الجزئي."}],
+sampleEval:"how to check generator battery before starting => weak battery\nTCP versus UDP difference => retransmission\nhow to save tomato irrigation water => Drip irrigation\nلماذا نستخدم فهرس قاعدة البيانات => يسرّع البحث\ndanger of running generator indoors => carbon monoxide",
+quick:["What is this project?","Explain BM25","How many chunks do I have?","Which method is best for my data?","How do I tune chunk size?"],
+sabHello:"Hi! I am Sabouna AI 🔴 I explain this RAG lab and answer about your current data here; general questions go to the Sabouna server. Try the quick questions below."}
+};
+let lang="ar";try{lang=localStorage.getItem("ragLang")||"ar";}catch(e){}
+let docs=[],index=null,evalResults=null,docSeq=0,lastSearch=null,prevKpi={};
+const t=()=>I[lang];
+function cfg(){return{strategy:$("strategy").value,size:+$("chunkSize").value,overlap:+$("overlap").value,normAr:$("normAr").checked,stopW:$("stopW").checked};}
+function logEvent(msg){const el=$("log");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB");el.innerHTML=`<div>[${time}] ${msg}</div>`+el.innerHTML;while(el.children.length>80)el.removeChild(el.lastChild);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function invalidateResults(){
+  evalResults=null;lastSearch=null;
+  const r=$("results");if(r)r.innerHTML="";const si=$("searchInfo");if(si)si.textContent="";
+  const eo=$("evalOut");if(eo)eo.innerHTML="";
+}
+function rebuild(reason,keepResults){
+  if(!keepResults)invalidateResults();
+  index=buildIndex(docs,cfg());
+  $("indexInfo").textContent=docs.length?t().indexReady(index.N,index.buildMs.toFixed(1)):"";
+  if(reason)logEvent(`${t().built}: ${index.N} ${t().chunkWord} · ${index.buildMs.toFixed(1)}ms`);
+  renderDocs();renderDash();
+}
+function renderDocs(){
+  const el=$("docList");
+  if(!docs.length){el.innerHTML=`<div class="empty" style="margin-top:14px">${t().noDocs}</div>`;return;}
+  el.innerHTML=docs.map(d=>{const n=index?index.chunks.filter(c=>c.docId===d.id).length:0;
+    return `<div class="docitem"><div><b>${esc(d.title)}</b><span>${d.text.length.toLocaleString()} ${t().chars} · ${n} ${t().chunkWord}</span></div><button class="btn small" data-del="${d.id}" type="button">🗑 ${t().del}</button></div>`;}).join("");
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.del);docs=docs.filter(x=>x.id!==b.dataset.del);logEvent(`${t().removed}: ${esc(d?d.title:"")}`);rebuild(true);});
+}
+function animateNum(el,val,dec,fromVal){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=dec?val.toFixed(dec):Math.round(val).toLocaleString();return;}
+  const from=fromVal||0,to=val,t0=performance.now();
+  function step(now){const p=Math.min(1,(now-t0)/550);const cur=from+(to-from)*(1-Math.pow(1-p,3));el.textContent=dec?cur.toFixed(dec):Math.round(cur).toLocaleString();if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+function bestEval(){if(!evalResults||!evalResults[0]||evalResults[0].used===0)return null;return evalResults.slice().sort((a,b)=>(b.recall+b.mrr)-(a.recall+a.mrr))[0];}
+function renderDash(){
+  const L=t();const avg=index&&index.N?index.chunks.reduce((a,c)=>a+c.words,0)/index.N:0;
+  const best=bestEval();
+  const kpis=[
+    ["📚",docs.length,0,L.kDocs],["✂️",index?index.N:0,0,L.kChunks],["📏",avg,1,L.kAvg],
+    ["🔤",index?index.vocab:0,0,L.kVocab],["🧩",index?index.totalTok:0,0,L.kTok],
+    ["⏱️",index?index.buildMs:0,1,L.kBuild+" (ms)"],
+    ["🎯",best?best.recall*100:null,1,L.kRecall+" %"],["🏆",best?best.mrr:null,3,L.kMrr]];
+  $("kpis").innerHTML=kpis.map((k,i)=>`<div class="kpi"><span class="ic" aria-hidden="true">${k[0]}</span><div class="v" id="kpi${i}">—</div><div class="l">${k[3]}${k[1]===null?" · "+L.notEval:""}</div></div>`).join("");
+  kpis.forEach((k,i)=>{if(k[1]===null){prevKpi[i]=0;return;}animateNum($("kpi"+i),k[1],k[2],prevKpi[i]||0);prevKpi[i]=k[1];});
+  drawHist();drawEvalChart();
+}
+function drawBars(canvas,labels,series,colors,opts){
+  opts=opts||{};
+  const dpr=window.devicePixelRatio||1,cssW=canvas.clientWidth||520,cssH=170;
+  if(canvas.width!==Math.round(cssW*dpr)){canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);}
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=cssW,H=cssH;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="12px sans-serif";ctx.textAlign="center";
+  if(!labels.length){ctx.fillText("—",W/2,H/2);return;}
+  const max=opts.fixedMax||Math.max(0.0001,...series.flatMap(s=>s));
+  const groupW=(W-30)/labels.length,barW=Math.min(34,(groupW-14)/series.length);
+  labels.forEach((lab,i)=>{series.forEach((s,j)=>{const h=(H-46)*(s[i]/max);const x=15+i*groupW+groupW/2-(barW*series.length)/2+j*barW;
+    const g=ctx.createLinearGradient(0,H-26-h,0,H-26);g.addColorStop(0,colors[j]);g.addColorStop(1,"rgba(255,255,255,.15)");
+    ctx.fillStyle=g;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,H-26-h,barW-3,Math.max(2,h),5);else ctx.rect(x,H-26-h,barW-3,Math.max(2,h));ctx.fill();
+    if(opts.values){ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillText(opts.values[j][i],x+(barW-3)/2,H-32-h);}});
+    ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillText(lab,15+i*groupW+groupW/2,H-8);});
+}
+function drawHist(){
+  if(!index||!index.N){drawBars($("hist"),[],[],[]);return;}
+  const sizes=index.chunks.map(c=>c.words);const buckets=new Array(8).fill(0);
+  let mn=Infinity,mx=-Infinity;sizes.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v;});const span=Math.max(1,mx-mn);
+  sizes.forEach(s=>{buckets[Math.min(7,Math.floor((s-mn)/span*8))]++;});
+  const labels=buckets.map((_,i)=>String(Math.round(mn+span*i/8)));
+  drawBars($("hist"),labels,[buckets],["#6ee7ff"],{values:[buckets.map(String)]});
+}
+function drawEvalChart(){
+  const L=t();
+  if(!evalResults||evalResults[0].used===0){drawBars($("evalChart"),[],[],[]);const c=$("evalChart"),ctx=c.getContext("2d");ctx.fillStyle="rgba(255,255,255,.6)";ctx.font="13px sans-serif";ctx.textAlign="center";ctx.fillText(L.notEval,(c.clientWidth||520)/2,88);return;}
+  drawBars($("evalChart"),evalResults.map(r=>r.method.toUpperCase()),
+    [evalResults.map(r=>r.recall),evalResults.map(r=>r.mrr)],["#34d399","#a78bfa"],
+    {fixedMax:1,values:[evalResults.map(r=>(r.recall*100).toFixed(0)+"%"),evalResults.map(r=>r.mrr.toFixed(2))]});
+  const c=$("evalChart"),ctx=c.getContext("2d");ctx.font="12px sans-serif";ctx.textAlign="start";
+  ctx.fillStyle="#34d399";ctx.fillRect(14,8,12,12);ctx.fillStyle="#fff";ctx.fillText("Recall@K",32,19);
+  ctx.fillStyle="#a78bfa";ctx.fillRect(120,8,12,12);ctx.fillStyle="#fff";ctx.fillText("MRR",138,19);
+}
+function highlight(text,hits){
+  const hitSet=new Set(hits);const norm=cfg().normAr;
+  return String(text).split(/([\p{L}\p{N}]+)/gu).map(part=>{
+    if(!part)return "";
+    let key=part.normalize("NFC").toLowerCase();if(norm)key=normalizeArabic(key);
+    return hitSet.has(key)?"<mark>"+esc(part)+"</mark>":esc(part);
+  }).join("");
+}
+function doSearch(){
+  const L=t();const q=$("query").value.trim();
+  if(!docs.length){$("searchInfo").textContent=L.needDoc;$("results").innerHTML="";return;}
+  if(!q){$("searchInfo").textContent=L.needQuery;$("results").innerHTML="";return;}
+  const method=$("method").value,k=+$("topk").value;
+  const t0=performance.now();const res=search(index,q,method,cfg(),k);const ms=performance.now()-t0;
+  lastSearch={q,method,k,res,ms};renderSearch();logEvent(`${lang==="ar"?"بحث":"Search"} "${esc(q.slice(0,40))}" · ${method} · ${res.length} · ${ms.toFixed(2)}ms`);
+}
+function renderSearch(){
+  const L=t();if(!lastSearch)return;const{res,ms,method}=lastSearch;
+  $("searchInfo").innerHTML=res.length?`<span class="pill">${esc(L.searchDone(res.length,ms.toFixed(2),method.toUpperCase()))}</span>`:`<span class="pill warn">${esc(L.noResults)}</span>`;
+  const max=res.length?res[0].score:1;
+  $("results").innerHTML=res.map((r,i)=>`<div class="result" style="animation-delay:${i*70}ms">
+    <div class="meta"><span>#${i+1} · ${esc(r.chunk.docTitle)} · ${L.chunkWord} ${r.chunk.index} · ${r.chunk.words} ${L.words}</span><span class="score">${r.score.toFixed(4)}</span></div>
+    <div class="bar"><i style="width:${Math.max(4,r.score/max*100)}%"></i></div>
+    <p>${highlight(r.chunk.text.slice(0,700),r.hits)}${r.chunk.text.length>700?"…":""}</p>
+    <div class="meta"><span>${L.matchedWord}: ${r.hits.map(esc).join(", ")}</span></div></div>`).join("");
+}
+function doEval(){
+  const L=t();
+  if(!docs.length){$("evalOut").innerHTML=`<p class="hint">${L.needDoc}</p>`;return;}
+  const cases=parseEval($("evalIn").value);
+  if(!cases.length){$("evalOut").innerHTML=`<p class="hint">${L.needEval}</p>`;return;}
+  const k=+$("evalK").value;
+  const capped=cases.length>200;const useCases=capped?cases.slice(0,200):cases;
+  evalResults=["bm25","tfidf","hybrid"].map(m=>evaluate(index,useCases,m,cfg(),k));
+  evalResults.ignored=cases.ignored||0;evalResults.capped=capped;
+  renderEval();
+  logEvent(`${lang==="ar"?"تقييم":"Eval"} K=${k}: `+evalResults.map(r=>`${r.method} R=${(r.recall*100).toFixed(0)}% MRR=${r.mrr.toFixed(2)}`).join(" · "));
+  renderDash();
+}
+function renderEval(){
+  const L=t();if(!evalResults)return;const k=evalResults[0].k;
+  const best=bestEval();
+  const head=L.evalHead.map(h=>`<th>${h}</th>`).join("");
+  const tiedEarly=best?evalResults.filter(r=>Math.abs((r.recall+r.mrr)-(best.recall+best.mrr))<1e-9):[];
+  const rows=evalResults.map(r=>`<tr class="${r===best&&tiedEarly.length===1?"best":""}"><td>${r.method.toUpperCase()}${r===best&&tiedEarly.length===1?" 🏆":""}</td><td>${(r.recall*100).toFixed(1)}%</td><td>${(r.precision*100).toFixed(1)}%</td><td>${r.mrr.toFixed(3)}</td><td>${r.ndcg.toFixed(3)}</td><td>${r.used}</td><td>${r.skipped}</td></tr>`).join("");
+  const r0=evalResults[0];
+  const skippedQueries=r0.rows.filter(r=>r.skipped).map(r=>r.query);
+  const tied=best?evalResults.filter(r=>Math.abs((r.recall+r.mrr)-(best.recall+best.mrr))<1e-9):[];
+  const verdict=!best?`<b>${esc(L.noValid)}</b>`
+    :tied.length>1?`<b>${esc(L.tieMsg)}: ${tied.map(r=>r.method.toUpperCase()).join(" = ")}</b> — Recall@${k} ${(best.recall*100).toFixed(1)}% · MRR ${best.mrr.toFixed(3)}`
+    :`<b>${esc(L.bestIs(best.method.toUpperCase()))}</b> — Recall@${k} ${(best.recall*100).toFixed(1)}% · MRR ${best.mrr.toFixed(3)}`;
+  $("evalOut").innerHTML=`<div class="tablewrap"><table><tr>${head}</tr>${rows}</table></div>
+    <p class="hint" style="margin-top:10px">${esc(L.evalNote(r0.used,r0.skipped))}${evalResults.ignored?"<br>"+esc(L.ignoredLines(evalResults.ignored)):""}${evalResults.capped?"<br>"+esc(L.evalCap):""}${skippedQueries.length?"<br>"+esc(L.skippedList)+" "+skippedQueries.map(esc).join(" · "):""}<br>${verdict}</p>`;
+}
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function applyLang(){
+  const L=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(typeof L[k]==="string")el.textContent=L[k];});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("howBody").innerHTML=L.how;$("sabIn").placeholder=L.sabPh;
+  $("docTitle").placeholder=lang==="ar"?"مثال: دليل المنتج":"e.g. Product manual";
+  $("query").placeholder=lang==="ar"?"مثال: كيف أفحص بطارية المولد؟":"e.g. how to check the generator battery?";
+  renderQuick();rebuild(false,true);renderSearch();renderEval();
+}
+function addDoc(title,text){
+  text=String(text||"").trim();if(!text)return false;
+  const finalTitle=title||((lang==="ar"?"مستند ":"Document ")+(docSeq+1));docs.push({id:"d"+(++docSeq),title:finalTitle,text});
+  logEvent(`${t().added}: ${esc(finalTitle)} (${text.length} ${t().chars})`);return true;
+}
+$("addDocBtn").onclick=()=>{if(addDoc($("docTitle").value.trim(),$("docText").value)){$("docTitle").value="";$("docText").value="";rebuild(true);}else{logEvent(t().emptyDoc);$("indexInfo").textContent=t().emptyDoc;$("docText").focus();}};
+$("sampleBtn").onclick=()=>{let added=0;const allTitles=new Set([...I.ar.sampleDocs,...I.en.sampleDocs].map(d=>d.t));
+  t().sampleDocs.forEach((d,i)=>{const twin=[I.ar.sampleDocs[i].t,I.en.sampleDocs[i].t];if(!docs.some(x=>twin.includes(x.title))){addDoc(d.t,d.x);added++;}});
+  if(!$("evalIn").value.trim())$("evalIn").value=t().sampleEval;
+  if(added)rebuild(true);else logEvent(t().sampleDup);};
+$("fileIn").onchange=e=>{const files=[...e.target.files];let pending=files.length;
+  if(!pending)return;
+  files.forEach(f=>{const done=()=>{if(--pending===0)rebuild(true);};
+    if(f.size>5*1024*1024){logEvent(esc(t().fileBig(f.name)));done();return;}
+    const r=new FileReader();
+    r.onload=()=>{if(!addDoc(f.name,String(r.result)))logEvent(esc(t().fileBad(f.name)));done();};
+    r.onerror=()=>{logEvent(esc(t().fileBad(f.name)));done();};
+    r.readAsText(f);});
+  e.target.value="";};
+const RANGES={words:{min:20,max:600,step:10,size:120,ovMax:200,ov:20},chars:{min:100,max:3000,step:50,size:800,ovMax:1000,ov:100},sentences:{min:1,max:20,step:1,size:4,ovMax:10,ov:1},paragraphs:{min:1,max:10,step:1,size:2,ovMax:5,ov:0}};
+function capOverlap(){const cs=$("chunkSize"),ov=$("overlap");const r=RANGES[$("strategy").value];
+  ov.max=Math.max(0,Math.min(r.ovMax,+cs.value-r.step));
+  if(+ov.value>+ov.max)ov.value=ov.max;
+  $("sizeVal").textContent=cs.value;$("ovVal").textContent=ov.value;}
+function applyRange(){const r=RANGES[$("strategy").value];const cs=$("chunkSize"),ov=$("overlap");
+  cs.min=r.min;cs.max=r.max;cs.step=r.step;cs.value=r.size;ov.min=0;ov.step=r.step;ov.value=r.ov;capOverlap();}
+$("strategy").addEventListener("change",()=>{applyRange();rebuild(false);});
+let rebuildTimer=null;
+["chunkSize","overlap","normAr","stopW"].forEach(id=>$(id).addEventListener("input",()=>{
+  capOverlap();clearTimeout(rebuildTimer);rebuildTimer=setTimeout(()=>rebuild(false),120);}));
+$("buildBtn").onclick=()=>rebuild(true);
+$("searchBtn").onclick=doSearch;
+$("query").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
+$("evalBtn").onclick=doEval;
+["evalIn","evalK"].forEach(id=>$(id).addEventListener("input",()=>{if(evalResults){evalResults=null;$("evalOut").innerHTML="";renderDash();}}));
+$("evalSample").onclick=()=>{$("evalIn").value=t().sampleEval;};
+$("expChunks").onclick=()=>{if(!docs.length){$("indexInfo").textContent=t().exportEmpty;return;}download("rag-chunks.json",JSON.stringify({config:cfg(),chunks:(index?index.chunks:[]).map(c=>({id:c.id,doc:c.docTitle,index:c.index,words:c.words,text:c.text}))},null,2));};
+$("expCfg").onclick=()=>{if(!docs.length){$("indexInfo").textContent=t().exportEmpty;return;}download("rag-config.json",JSON.stringify({config:cfg(),documents:docs.map(d=>d.title),chunks:index?index.N:0,vocab:index?index.vocab:0,exportedAt:new Date().toISOString()},null,2));};
+$("expEval").onclick=()=>{doEval();if(!evalResults)return;
+  const csv="method,k,recall,precision,mrr,ndcg,used,skipped\n"+evalResults.map(r=>[r.method,r.k,r.recall.toFixed(4),r.precision.toFixed(4),r.mrr.toFixed(4),r.ndcg.toFixed(4),r.used,r.skipped].join(",")).join("\n");
+  download("rag-evaluation.csv",csv,"text/csv");};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
+  document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.pane));});
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("ragLang",lang);}catch(e){}applyLang();logEvent((lang==="ar"?"اللغة: عربي":"Language: English"));};
+</script>
+<script>
+"use strict";
+/* Sabouna AI assistant: local project knowledge + live data; general questions via Sabouna site */
+const sabHistory=[];
+function sabMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function renderQuick(){
+  $("sabQuick").innerHTML="";
+  t().quick.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>sabAsk(q);$("sabQuick").appendChild(b);});
+}
+function localAnswer(q){
+  const s=q.toLowerCase();const ar=lang==="ar";const best=bestEval();
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  if(has("ما هذا","شنو هذا","what is this")||(has("المشروع","project")&&has("ما","شنو","what","explain","اشرح")&&!has("أفضل","best","استخدم","use")))
+    return ar?"هذا مختبر RAG والبحث الاسترجاعي: تضيف مستنداتك الحقيقية، يقطّعها المختبر إلى مقاطع (Chunking)، يفهرسها، ثم تبحث بثلاث طرق حقيقية (BM25 وTF-IDF وHybrid RRF) وتقيّم جودة الاسترجاع بـRecall وMRR وnDCG. كل شيء يعمل في متصفحك ومستنداتك لا تغادر جهازك."
+             :"This is the RAG Retrieval Lab: add your real documents, the lab chunks and indexes them, then you search with three real methods (BM25, TF-IDF, Hybrid RRF) and evaluate retrieval quality with Recall, MRR and nDCG. Everything runs in your browser; your documents never leave your device.";
+  if(has("bm25"))return ar?"BM25 خوارزمية ترتيب معجمية: كلما تكرر مصطلح الاستعلام في المقطع ارتفعت درجته، لكن بتخفيف تدريجي (k1=1.5)، والمقاطع الطويلة تُعاقَب نسبياً (b=0.75) حتى لا تفوز لمجرد طولها، والمصطلحات النادرة في كل المستندات وزنها أعلى (IDF). هي خط الأساس في محركات البحث وأنظمة RAG."
+    :"BM25 is a lexical ranking algorithm: repeated query terms raise a chunk's score with saturation (k1=1.5), long chunks are normalized (b=0.75) so they don't win by length alone, and rare terms weigh more (IDF). It is the baseline in search engines and RAG systems.";
+  if(has("tf-idf","tfidf","جيب","cosine"))return ar?"TF-IDF يحوّل كل مقطع واستعلام إلى متجه أوزان: تكرار المصطلح × ندرته في المستندات، ثم يقيس تشابه جيب التمام بين المتجهين. قيمته بين 0 و1، ويفيد عندما تريد تطابقاً شاملاً لموضوع الاستعلام لا مجرد كلمة واحدة."
+    :"TF-IDF turns each chunk and the query into weight vectors (term frequency × rarity), then measures cosine similarity between them, between 0 and 1. It helps when you want overall topical match, not a single keyword.";
+  if(has("hybrid","rrf","هجين","دمج"))return ar?"Hybrid هنا يدمج ترتيب BM25 وترتيب TF-IDF بطريقة RRF: كل مقطع يأخذ 1/(60+رتبته) من كل قائمة وتُجمع الدرجات. المقطع الجيد في القائمتين يتقدم، وهذا غالباً أكثر ثباتاً من طريقة واحدة — لكن قارن بالتقييم على بياناتك أنت."
+    :"Hybrid fuses the BM25 and TF-IDF rankings with RRF: each chunk gets 1/(60+rank) from each list and scores are summed. A chunk good in both lists rises; usually more robust than one method — but verify with evaluation on your own data.";
+  if(!has("أفضل","best","خصوصية","privacy","خادم","server","آمن","safe")&&has("كم مقطع","كم مفردة","كم مستند","how many chunk","how many document","vocabulary","بياناتي","my data")&&has("كم","how","عندي","have","حالي","current","بيانات","data","مفردة"))
+    return ar?`بياناتك الحالية فعلاً: ${docs.length} مستنداً، ${index?index.N:0} مقطعاً مفهرساً، ${index?index.vocab:0} مفردة، ${index?index.totalTok:0} رمزاً، وبُني الفهرس في ${index?index.buildMs.toFixed(1):0} مللي ثانية. إعداد التقطيع الحالي: ${cfg().strategy} بحجم ${cfg().size} وتداخل ${cfg().overlap}.`
+             :`Your current real data: ${docs.length} documents, ${index?index.N:0} indexed chunks, ${index?index.vocab:0} vocabulary terms, ${index?index.totalTok:0} tokens, index built in ${index?index.buildMs.toFixed(1):0} ms. Current chunking: ${cfg().strategy}, size ${cfg().size}, overlap ${cfg().overlap}.`;
+  if(has("أفضل","best","أي طريقة","which method")){
+    if(!best)return ar?"لم تُجرِ تقييماً بعد. اذهب لتبويب التقييم، اكتب استعلامات تعرف عبارتها الصحيحة، واضغط «قيّم الطرق الثلاث» وسأخبرك بالأفضل على بياناتك فعلياً."
+      :"You have not run an evaluation yet. Go to the Evaluation tab, write queries whose correct phrase you know, press “Evaluate all 3 methods”, and I will tell you the real winner on your data.";
+    const tiedNames=evalResults.filter(r=>Math.abs((r.recall+r.mrr)-(best.recall+best.mrr))<1e-9).map(r=>r.method.toUpperCase());
+    const tieNote=tiedNames.length>1?(ar?` (تعادل بين ${tiedNames.join(" و")})`:` (tie between ${tiedNames.join(" and ")})`):"";
+    return ar?`على بياناتك الحالية الأفضل ${best.method.toUpperCase()}${tieNote}: Recall@${best.k} يساوي ${(best.recall*100).toFixed(1)}% وMRR يساوي ${best.mrr.toFixed(3)} وnDCG يساوي ${best.ndcg.toFixed(3)}، محسوبة على ${best.used} حالة صالحة.`
+             :`On your current data the best is ${best.method.toUpperCase()}${tieNote}: Recall@${best.k} ${(best.recall*100).toFixed(1)}%, MRR ${best.mrr.toFixed(3)}, nDCG ${best.ndcg.toFixed(3)}, over ${best.used} valid cases.`;
+  }
+  if(has("حجم المقطع","chunk size","أضبط","tune","تداخل","overlap","تقطيع","chunk"))
+    return ar?"ابدأ بمقاطع 100–200 كلمة وتداخل 10–20% من الحجم. مقاطع أصغر ترفع الدقة للأسئلة المحددة، وأكبر تفيد الأسئلة التي تحتاج سياقاً. الطريقة الصحيحة: ثبّت حالات تقييمك، غيّر الحجم، أعد التقييم، واختر الأعلى Recall وMRR — لا تخمّن."
+      :"Start with 100–200 word chunks and 10–20% overlap. Smaller chunks raise precision for specific questions; larger help questions needing context. The right way: fix your evaluation cases, change the size, re-evaluate, and pick the highest Recall and MRR — don't guess.";
+  if(has("recall","mrr","ndcg","تقييم","evaluat","precision"))
+    return ar?"Recall@K: نسبة المقاطع الصحيحة التي ظهرت ضمن أول K. Precision@K: نسبة الصحيح داخل أول K. MRR: كم مبكراً ظهر أول مقطع صحيح (1 يعني الأول). nDCG@K: يكافئ وضع الصحيح في الأعلى. كلها تُحسب هنا فعلياً من حالاتك الموسومة."
+      :"Recall@K: share of correct chunks found in the top K. Precision@K: share of top K that is correct. MRR: how early the first correct chunk appears (1 = first). nDCG@K rewards putting correct chunks at the top. All computed here for real from your labeled cases.";
+  if(has("استخدم","how to use","how do i use","ابدأ","how to start","طريقة الاستخدام"))
+    return ar?"١) أضف مستنداتك من تبويب المستندات (أو نص البداية التجريبي). ٢) اختر استراتيجية وحجم التقطيع. ٣) ابحث من تبويب البحث وقارن الطرق. ٤) قيّم من تبويب التقييم بحالات تعرف إجابتها. ٥) صدّر المقاطع والإعدادات والنتائج."
+      :"1) Add documents in the Documents tab (or the starter sample). 2) Choose chunking strategy and size. 3) Search and compare methods. 4) Evaluate with cases whose answers you know. 5) Export chunks, config and results.";
+  if(has("من صنع","من طور","من طوّر","طوّرك","طورك","صنعك","who made","who built","who developed","who created","المبرمج","mortada","مرتضى"))
+    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Programmer Mortada, and so was this project. 🔴";
+  if(has("اسمك","your name","من أنت","من انت","who are you"))
+    return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
+  if(has("خصوصية","privacy","خادم","server","بياناتي تروح","upload"))
+    return ar?"مستنداتك وفهرسك وبحثك وتقييمك كلها محلية في متصفحك ولا تُرسل لأي خادم. فقط أسئلتك العامة لي (خارج المشروع) تُرسل لخادم صابونة للإجابة."
+      :"Your documents, index, search and evaluation are all local in your browser and never sent to a server. Only general questions to me (outside the project) go to the Sabouna server for an answer.";
+  return null;
+}
+async function sabAsk(q){
+  q=String(q||"").trim();if(!q)return;
+  sabMsg(q,"me");
+  const local=localAnswer(q);
+  if(local){sabMsg(local,"bot");return;}
+  const wait=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","bot");
+  wait.innerHTML='<span class="spin"></span> '+(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"rag-retrieval-lab",lang:lang,history:sabHistory.slice(-10)})});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>({}));
+    const reply=data.reply||data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة حالياً. أسئلة المشروع وبياناتك أجيب عنها هنا محلياً.":"Sorry, the general Sabouna service is unavailable right now. Project and data questions I answer locally here.");
+    wait.textContent=reply;
+    if(data.reply){sabHistory.push({role:"user",content:q},{role:"assistant",content:reply});}
+  }catch(e){
+    wait.textContent=lang==="ar"?"عذراً، تعذّر الاتصال بخادم صابونة حالياً. أسئلة المشروع وبياناتك أجيب عنها هنا محلياً دون اتصال.":"Sorry, I could not reach the Sabouna server right now. Project and data questions I answer locally here, offline.";
+  }
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!$("sabMsgs").children.length)sabMsg(t().sabHello,"bot");
+  if(open&&window.matchMedia&&matchMedia("(pointer:fine)").matches)$("sabIn").focus();
+  if(!open)$("sabBtn").focus();}
+$("sabBtn").onclick=()=>setSab(!$("sabPanel").classList.contains("open"));
+$("sabClose").onclick=()=>setSab(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false);});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabIn").value;$("sabIn").value="";sabAsk(v);};
+/* Eyes follow pointer/touch for real */
+function moveEyes(x,y){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=$("sabBtn").getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,max=4.2;
+  const tx=dx/d*Math.min(max,d/28),ty=dy/d*Math.min(max,d/28);
+  document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${tx}px,${ty}px)`);
+}
+window.addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+window.addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+applyLang();
+logEvent(lang==="ar"?"فُتح المختبر — أضف مستنداتك أو نص البداية التجريبي":"Lab opened — add your documents or the starter sample");
+</script>
+</body>
+</html>
