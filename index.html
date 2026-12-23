@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر RAG والبحث الاسترجاعي | RAG Retrieval Lab — المبرمج مرتضى</title>
-<meta name="description" content="مختبر RAG حقيقي بالمتصفح: تقطيع مستندات، BM25 وTF-IDF وHybrid RRF، تقييم Recall/MRR/nDCG. Real in-browser RAG retrieval lab by Programmer Mortada.">
+<title>مختبر RAG والبحث الاسترجاعي | RAG Retrieval Lab — المطور مرتضى</title>
+<meta name="description" content="مختبر RAG حقيقي بالمتصفح: تقطيع مستندات، BM25 وTF-IDF وHybrid RRF، تقييم Recall/MRR/nDCG. Real in-browser RAG retrieval lab by Developer Mortada.">
 <style>
 :root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#9fb0d8;--acc:#6ee7ff;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444;--r:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -220,7 +220,7 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 </div>
 </section>
 
-<footer><span data-i="foot"></span><br><span class="credit">المبرمج مرتضى · Programmer Mortada</span></footer>
+<footer><span data-i="foot"></span><br><span class="credit">المطور مرتضى · Developer Mortada</span></footer>
 </div>
 
 <button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
@@ -339,7 +339,7 @@ if(typeof window!=="undefined")window.__rag={tokenize,chunkDocument,buildIndex,s
 "use strict";
 const $=id=>document.getElementById(id);
 const I={
-ar:{title:"مختبر RAG والبحث الاسترجاعي",subtitle:"هندسة ذكاء اصطناعي · تقطيع + BM25/TF-IDF/Hybrid + تقييم حقيقي",credit:"المبرمج مرتضى",dash:"لوحة التحكم الحية",dashHint:"كل رقم هنا محسوب فعلياً من مستنداتك وفهرسك الحالي داخل متصفحك — لا أرقام زينة ولا بيانات وهمية. غيّر إعدادات التقطيع وستتحدث اللوحة فوراً.",
+ar:{title:"مختبر RAG والبحث الاسترجاعي",subtitle:"هندسة ذكاء اصطناعي · تقطيع + BM25/TF-IDF/Hybrid + تقييم حقيقي",credit:"المطور مرتضى",dash:"لوحة التحكم الحية",dashHint:"كل رقم هنا محسوب فعلياً من مستنداتك وفهرسك الحالي داخل متصفحك — لا أرقام زينة ولا بيانات وهمية. غيّر إعدادات التقطيع وستتحدث اللوحة فوراً.",
 histLabel:"توزيع أحجام المقاطع (كلمات)",evalChartLabel:"مقارنة الطرق: Recall وMRR (بعد التقييم)",
 tabDocs:"📚 المستندات والتقطيع",tabSearch:"🔍 البحث",tabEval:"🎯 التقييم",tabHow:"🧭 الطريقة والسجل",
 addDoc:"إضافة مستند",addDocHint:"الصق نصاً حقيقياً أو ارفع ملفات ‎.txt/.md/.csv/.json‎ (حتى 5MB للملف). كل شيء يبقى على جهازك ولا يُرفع لأي خادم.",docTitle:"عنوان المستند",docText:"نص المستند",addBtn:"➕ إضافة",sampleBtn:"نص بداية تجريبي",uploadBtn:"📁 رفع ملفات",
@@ -380,7 +380,7 @@ sampleDocs:[
 sampleEval:"كيف أفحص بطارية المولد قبل التشغيل => البطارية الضعيفة\nما الفرق بين TCP وUDP => إعادة الإرسال\nكيف أوفر ماء ري الطماطم => الري بالتنقيط\nwhy use a database index => speeds up lookups\nخطر تشغيل المولد داخل البيت => أول أكسيد الكربون",
 quick:["ما هذا المشروع؟","اشرح BM25","كم مقطعاً عندي الآن؟","أي طريقة أفضل لبياناتي؟","كيف أضبط حجم المقطع؟"],
 sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك مختبر RAG وأجيب عن بياناتك الحالية هنا، وأسئلتك العامة أرسلها لخادم صابونة. جرّب الأسئلة السريعة تحت."},
-en:{title:"RAG Retrieval Lab",subtitle:"AI Engineering · Chunking + BM25/TF-IDF/Hybrid + real evaluation",credit:"Programmer Mortada",dash:"Live Dashboard",dashHint:"Every number here is computed for real from your documents and current index in your browser — no decorative figures, no fake data. Change chunking settings and the dashboard updates instantly.",
+en:{title:"RAG Retrieval Lab",subtitle:"AI Engineering · Chunking + BM25/TF-IDF/Hybrid + real evaluation",credit:"Developer Mortada",dash:"Live Dashboard",dashHint:"Every number here is computed for real from your documents and current index in your browser — no decorative figures, no fake data. Change chunking settings and the dashboard updates instantly.",
 histLabel:"Chunk size distribution (words)",evalChartLabel:"Method comparison: Recall & MRR (after evaluation)",
 tabDocs:"📚 Documents & Chunking",tabSearch:"🔍 Search",tabEval:"🎯 Evaluation",tabHow:"🧭 How-to & Log",
 addDoc:"Add a document",addDocHint:"Paste real text or upload .txt/.md/.csv/.json files (up to 5MB each). Everything stays on your device; nothing is uploaded.",docTitle:"Document title",docText:"Document text",addBtn:"➕ Add",sampleBtn:"Starter sample text",uploadBtn:"📁 Upload files",
@@ -657,7 +657,7 @@ function localAnswer(q){
     return ar?"١) أضف مستنداتك من تبويب المستندات (أو نص البداية التجريبي). ٢) اختر استراتيجية وحجم التقطيع. ٣) ابحث من تبويب البحث وقارن الطرق. ٤) قيّم من تبويب التقييم بحالات تعرف إجابتها. ٥) صدّر المقاطع والإعدادات والنتائج."
       :"1) Add documents in the Documents tab (or the starter sample). 2) Choose chunking strategy and size. 3) Search and compare methods. 4) Evaluate with cases whose answers you know. 5) Export chunks, config and results.";
   if(has("من صنع","من طور","من طوّر","طوّرك","طورك","صنعك","who made","who built","who developed","who created","المبرمج","mortada","مرتضى"))
-    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Programmer Mortada, and so was this project. 🔴";
+    return ar?"صنعني وطوّرني المطور مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Developer Mortada, and so was this project. 🔴";
   if(has("اسمك","your name","من أنت","من انت","who are you"))
     return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
   if(has("خصوصية","privacy","خادم","server","بياناتي تروح","upload"))

@@ -4,7 +4,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-22d3ee?style=for-the-badge)](https://murtaza-omr.github.io/rag-retrieval-lab/) [![Stars](https://img.shields.io/github/stars/Murtaza-omr/rag-retrieval-lab?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/rag-retrieval-lab)
 
-**المبرمج مرتضى | Programmer Mortada**
+**المطور مرتضى | Developer Mortada**
 
 🔴 **المعاينة الحية / Live preview:** https://murtaza-omr.github.io/rag-retrieval-lab/
 
@@ -56,4 +56,4 @@ A real RAG (Retrieval-Augmented Generation) lab running fully in the browser: ad
 
 ---
 
-**المبرمج مرتضى | Programmer Mortada** · هندسة ذكاء اصطناعي | AI Engineering
+**المطور مرتضى | Developer Mortada** · هندسة ذكاء اصطناعي | AI Engineering
