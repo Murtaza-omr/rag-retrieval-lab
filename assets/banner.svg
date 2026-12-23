@@ -14,5 +14,5 @@
 <circle cx="110" cy="210" r="4" fill="#111"/><circle cx="136" cy="210" r="4" fill="#111"/>
 <text x="70" y="105" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="52" font-weight="800" fill="#ffffff">RAG Retrieval Lab</text>
 <text x="72" y="150" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="27" fill="#a5f3fc">Chunking · BM25 · TF-IDF · Hybrid RRF · Recall/MRR</text>
-<text x="175" y="228" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="24" fill="#e0e7ff">Sabouna AI inside · Programmer Mortada</text>
+<text x="175" y="228" font-family="Segoe UI,Tahoma,Arial,sans-serif" font-size="24" fill="#e0e7ff">Sabouna AI inside · Developer Mortada</text>
 </svg>
